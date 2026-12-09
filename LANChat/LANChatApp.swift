@@ -37,7 +37,7 @@ struct Chunk: Decodable {
 
 @MainActor final class ChatStore: ObservableObject {
     @Published var chats: [Conversation] = [Conversation()]
-    @Published var selected: UUID
+    @Published var selected = UUID()
     @Published var prefs = Preferences() { didSet { persist() } }
     @Published var models: [String] = []
     @Published var generating = false
@@ -50,7 +50,6 @@ struct Chunk: Decodable {
     private let file: URL
 
     init() {
-        selected = chats[0].id
         file = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("lan-chats.json")
         if let data = try? Data(contentsOf: file), let saved = try? JSONDecoder().decode([Conversation].self, from: data), !saved.isEmpty { chats = saved }
         if let id = defaults.string(forKey: "selected"), let uuid = UUID(uuidString: id), chats.contains(where: { $0.id == uuid }) { selected = uuid } else { selected = chats[0].id }
@@ -319,6 +318,6 @@ struct ChatScreen: View {
                     Picker("Response limit", selection: $store.prefs.maxTokens) { ForEach([256, 512, 1024, 2048, 4096], id: \.self) { Text("\($0) tokens") } }
                 }
             }.navigationTitle("Settings").navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showSettings = false } } }
-        }.disabled(store.generating)
+        }
     }
 }
