@@ -1,0 +1,32 @@
+name: NyerahLAN
+options:
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  NyerahLAN:
+    type: application
+    platform: iOS
+    sources:
+      - LANChat
+    info:
+      path: LANSupport/Info.plist
+      properties:
+        CFBundleDisplayName: Nyerah
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        NSLocalNetworkUsageDescription: Connect to your local Ollama server.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSAllowsArbitraryLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nyerahworks.lanchat
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+schemes:
+  NyerahLAN:
+    build:
+      targets:
+        NyerahLAN: all

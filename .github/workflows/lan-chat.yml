@@ -1,0 +1,32 @@
+name: Build LAN Chat IPA
+on:
+  push:
+    branches: [ollama-lan-chat]
+    paths: ['LANChat/**', 'lan-project.yml', '.github/workflows/lan-chat.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Xcode project
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate --spec lan-project.yml
+      - name: Build unsigned iPhone app
+        run: |
+          set -o pipefail
+          xcodebuild -project NyerahLAN.xcodeproj -scheme NyerahLAN -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/NyerahLAN.app Payload/
+          /usr/bin/zip -qry NyerahLAN.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NyerahLAN-IPA
+          path: NyerahLAN.ipa
+          if-no-files-found: error
